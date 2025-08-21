@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-ShopX Analytics Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8f9fa;
+            color: #323130;
+            min-height: 100vh;
+            font-size: 14px;
+        }
+
+        /* Power BI Header Bar */
+        .powerbi-header {
+            background: #000;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .powerbi-logo {
+            color: #fff;
+            font-weight: 600;
+            font-size: 16px;
+            margin-right: 20px;
+        }
+
+        .powerbi-title {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 16px;
+            background: #f8f9fa;
+        }
+
+        /* Power BI Title Section */
+        .dashboard-title {
+            background: #fff;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            border: 1px solid #e1e1e1;
+            border-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .dashboard-title h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #323130;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-subtitle {
+            font-size: 12px;
+            color: #605e5c;
+            font-weight: 400;
+        }
+
+        /* Power BI KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-card {
+            background: #fff;
+            border: 1px solid #e1e1e1;
+            border-radius: 2px;
+            padding: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #0078d4, #106ebe);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            color: #605e5c;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-icon {
+            font-size: 16px;
+            color: #0078d4;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #323130;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .kpi-change {
+            font-size: 11px;
+            font-weight: 400;
+            padding: 2px 6px;
+            border-radius: 2px;
+            display: inline-block;
+        }
+
+        .kpi-positive { 
+            background: #dff6dd; 
+            color: #107c10; 
+        }
+
+        .kpi-negative { 
+            background: #fde7e9; 
+            color: #d13438; 
+        }
+
+        /* Power BI Tabs */
+        .powerbi-tabs {
+            display: flex;
+            background: #fff;
+            border: 1px solid #e1e1e1;
+            border-radius: 2px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .powerbi-tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-right: 1px solid #e1e1e1;
+            font-size: 14px;
+            font-weight: 400;
+            color: #605e5c;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .powerbi-tab:last-child {
+            border-right: none;
+        }
+
+        .powerbi-tab:hover {
+            background: #f3f2f1;
+        }
+
+        .powerbi-tab.active {
+            color: #0078d4;
+            background: #fff;
+        }
+
+        .powerbi-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #0078d4;
+        }
+
+        /* Power BI Chart Containers */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .chart-container {
+            background: #fff;
+            border: 1px solid #e1e1e1;
+            border-radius: 2px;
+            padding: 0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-header {
+            padding: 16px 20px 0 20px;
+            border-bottom: none;
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #323130;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .chart-title-icon {
+            margin-right: 8px;
+            font-size: 14px;
+            color: #0078d4;
+        }
+
+        .chart-content {
+            padding: 16px 20px 20px 20px;
+            height: 350px;
+            position: relative;
+        }
+
+        .chart-canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Power BI Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Power BI Insight Panel */
+        .insight-panel {
+            background: #fff;
+            border: 1px solid #e1e1e1;
+            border-radius: 2px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .insight-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #323130;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .insight-title-icon {
+            margin-right: 8px;
+            font-size: 16px;
+            color: #0078d4;
+        }
+
+        .insight-list {
+            list-style: none;
+        }
+
+        .insight-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f2f1;
+            font-size: 13px;
+            color: #323130;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .insight-list li:last-child {
+            border-bottom: none;
+        }
+
+        .insight-icon {
+            margin-right: 8px;
+            margin-top: 2px;
+            font-size: 12px;
+            color: #0078d4;
+            min-width: 16px;
+        }
+
+        /* Power BI Segment Cards */
+        .segment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .segment-card {
+            background: #fff;
+            border: 1px solid #e1e1e1;
+            border-radius: 2px;
+            padding: 16px;
+            text-align: left;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .segment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--segment-color, #0078d4);
+        }
+
+        .segment-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #323130;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .segment-title-icon {
+            margin-right: 6px;
+            font-size: 14px;
+        }
+
+        .segment-stats {
+            font-size: 12px;
+            color: #605e5c;
+            line-height: 1.4;
+        }
+
+        /* Power BI ML Panel */
+        .ml-panel {
+            background: linear-gradient(135deg, #0078d4 0%, #106ebe 100%);
+            color: #fff;
+            border-radius: 2px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .ml-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ml-title-icon {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .ml-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .ml-stat {
+            text-align: center;
+            padding: 16px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .ml-value {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .ml-label {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Power BI Action Items */
+        .action-panel {
+            background: #fff8dd;
+            border: 1px solid #ffb900;
+            border-left: 4px solid #ffb900;
+            border-radius: 2px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .action-title {
+            color: #8a6914;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .action-title-icon {
+            margin-right: 6px;
+            font-size: 14px;
+        }
+
+        .action-list {
+            list-style: none;
+        }
+
+        .action-list li {
+            padding: 4px 0;
+            color: #8a6914;
+            font-size: 13px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .action-list li::before {
+            content: "▸";
+            margin-right: 8px;
+            color: #ffb900;
+            font-weight: bold;
+            min-width: 12px;
+        }
+
+        /* Power BI Responsive Design */
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .powerbi-tabs {
+                flex-direction: column;
+            }
+            
+            .powerbi-tab {
+                border-right: none;
+                border-bottom: 1px solid #e1e1e1;
+            }
+            
+            .powerbi-tab:last-child {
+                border-bottom: none;
+            }
+        }
+
+        /* Power BI Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e1e1e1;
+            border-radius: 50%;
+            border-top-color: #0078d4;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Power BI Header -->
+    <div class="powerbi-header">
+        <div class="powerbi-logo">⚡ Power BI</div>
+        <div class="powerbi-title">E-ShopX Analytics Dashboard</div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Dashboard Title -->
+        <div class="dashboard-title">
+            <h1>E-ShopX Analytics Dashboard</h1>
+            <div class="dashboard-subtitle">Customer Intelligence & Sales Forecasting | Real-time Business Insights</div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-label">Total Revenue</div>
+                    <div class="kpi-icon">💰</div>
+                </div>
+                <div class="kpi-value">$16.04M</div>
+                <div class="kpi-change kpi-positive">+38% Growth Target</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-label">Active Customers</div>
+                    <div class="kpi-icon">👥</div>
+                </div>
+                <div class="kpi-value">2,999</div>
+                <div class="kpi-change kpi-positive">91-92% Retention</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-label">High-Value Customers</div>
+                    <div class="kpi-icon">🎯</div>
+                </div>
+                <div class="kpi-value">645</div>
+                <div class="kpi-change kpi-positive">35% of Revenue</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-label">Model Accuracy</div>
+                    <div class="kpi-icon">🔮</div>
+                </div>
+                <div class="kpi-value">99.8%</div>
+                <div class="kpi-change kpi-positive">Prediction Quality</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-label">Average CLV</div>
+                    <div class="kpi-icon">📊</div>
+                </div>
+                <div class="kpi-value">$5,350</div>
+                <div class="kpi-change kpi-positive">+20% Growth Target</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-label">Expected ROI</div>
+                    <div class="kpi-icon">⚡</div>
+                </div>
+                <div class="kpi-value">1,382%</div>
+                <div class="kpi-change kpi-positive">13.8x Return</div>
+            </div>
+        </div>
+
+        <!-- ML Insights Panel -->
+        <div class="ml-panel">
+            <div class="ml-title">
+                <span class="ml-title-icon">🤖</span>
+                Machine Learning Insights
+            </div>
+            <div class="ml-stats">
+                <div class="ml-stat">
+                    <div class="ml-value">$335.46</div>
+                    <div class="ml-label">Demand Forecast MAE</div>
+                </div>
+                <div class="ml-stat">
+                    <div class="ml-value">25.8%</div>
+                    <div class="ml-label">7-Day MA Importance</div>
+                </div>
+                <div class="ml-stat">
+                    <div class="ml-value">73.0%</div>
+                    <div class="ml-label">Recency Impact</div>
+                </div>
+                <div class="ml-stat">
+                    <div class="ml-value">95%</div>
+                    <div class="ml-label">Service Level Target</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Power BI Tabs -->
+        <div class="powerbi-tabs">
+            <div class="powerbi-tab active" onclick="showTab('overview', event)">📈 Overview</div>
+            <div class="powerbi-tab" onclick="showTab('segments', event)">👥 Customer Segments</div>
+            <div class="powerbi-tab" onclick="showTab('predictions', event)">🔮 ML Predictions</div>
+            <div class="powerbi-tab" onclick="showTab('insights', event)">💡 Insights</div>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="overview" class="tab-content active">
+            <div class="chart-grid">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <span class="chart-title-icon">📊</span>
+                            Revenue by Category
+                        </h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="categoryChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <span class="chart-title-icon">🌍</span>
+                            Regional Performance
+                        </h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="regionChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <span class="chart-title-icon">📅</span>
+                            Weekly Sales Pattern
+                        </h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="weeklyChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <span class="chart-title-icon">🎯</span>
+                            Model Performance
+                        </h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="modelChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="segments" class="tab-content">
+            <div class="insight-panel">
+                <div class="insight-title">
+                    <span class="insight-title-icon">🎯</span>
+                    RFM Customer Segmentation
+                </div>
+                <div class="segment-grid">
+                    <div class="segment-card" style="--segment-color: #107c10;">
+                        <div class="segment-title">
+                            <span class="segment-title-icon">🏆</span>
+                            High-Value
+                        </div>
+                        <div class="segment-stats">
+                            645 customers (21.5%)<br>
+                            $5.6M revenue (35%)<br>
+                            $8,701 avg value
+                        </div>
+                    </div>
+                    <div class="segment-card" style="--segment-color: #0078d4;">
+                        <div class="segment-title">
+                            <span class="segment-title-icon">👥</span>
+                            Others
+                        </div>
+                        <div class="segment-stats">
+                            2,342 customers (78.1%)<br>
+                            $10.4M revenue (65%)<br>
+                            $4,450 avg value
+                        </div>
+                    </div>
+                    <div class="segment-card" style="--segment-color: #ffb900;">
+                        <div class="segment-title">
+                            <span class="segment-title-icon">🆕</span>
+                            One-Time
+                        </div>
+                        <div class="segment-stats">
+                            6 customers (0.2%)<br>
+                            $2,187 revenue<br>
+                            $364 avg value
+                        </div>
+                    </div>
+                    <div class="segment-card" style="--segment-color: #d13438;">
+                        <div class="segment-title">
+                            <span class="segment-title-icon">⚠️</span>
+                            Churn-Risk
+                        </div>
+                        <div class="segment-stats">
+                            6 customers (0.2%)<br>
+                            $7,395 at risk<br>
+                            200+ days inactive
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <span class="chart-title-icon">📊</span>
+                        Customer Segment Distribution
+                    </h3>
+                </div>
+                <div class="chart-content">
+                    <canvas id="segmentChart" class="chart-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="predictions" class="tab-content">
+            <div class="chart-grid">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <span class="chart-title-icon">🔮</span>
+                            Demand Forecasting Features
+                        </h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="demandFeaturesChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <span class="chart-title-icon">🎯</span>
+                            Customer Prediction Features
+                        </h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="customerFeaturesChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <span class="chart-title-icon">📈</span>
+                            Customer Purchase Probability
+                        </h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="probabilityChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">
+                            <span class="chart-title-icon">⚖️</span>
+                            Model Accuracy Comparison
+                        </h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="accuracyChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="insights" class="tab-content">
+            <div class="insight-panel">
+                <div class="insight-title">
+                    <span class="insight-title-icon">🚀</span>
+                    Key Business Insights
+                </div>
+                <ul class="insight-list">
+                    <li><span class="insight-icon">📈</span> Books category dominates with $4.06M (25.3%) - leverage leadership position</li>
+                    <li><span class="insight-icon">🎯</span> High-Value customers (21.5%) generate 35% of revenue - exceptional concentration</li>
+                    <li><span class="insight-icon">🌍</span> Germany market ($1.01M) represents untapped European opportunity</li>
+                    <li><span class="insight-icon">📊</span> 91-92% retention rate far exceeds industry standards</li>
+                    <li><span class="insight-icon">🔮</span> 7-day moving average strongest demand predictor (25.8% importance)</li>
+                    <li><span class="insight-icon">⏰</span> Recency dominates customer behavior (73% importance)</li>
+                </ul>
+            </div>
+
+            <div class="action-panel">
+                <div class="action-title">
+                    <span class="action-title-icon">⚡</span>
+                    Immediate Action Items
+                </div>
+                <ul class="action-list">
+                    <li>Fix data quality issues to capture $2.7M lost revenue</li>
+                    <li>Re-engage 6 churn-risk customers ($7,395 at risk)</li>
+                    <li>Deploy customer probability model for marketing automation</li>
+                    <li>Implement inventory alerts for high-risk categories</li>
+                    <li>Launch Germany market expansion strategy</li>
+                    <li>Upgrade Others segment customers to High-Value status</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Store chart instances to prevent memory leaks
+        const chartInstances = {};
+
+        // Power BI inspired chart configurations
+        const powerbieChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { 
+                        usePointStyle: true, 
+                        padding: 15,
+                        font: {
+                            family: 'Segoe UI',
+                            size: 11
+                        },
+                        color: '#605e5c'
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#323130',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    borderColor: '#605e5c',
+                    borderWidth: 1,
+                    cornerRadius: 2,
+                    titleFont: {
+                        family: 'Segoe UI',
+                        size: 12,
+                        weight: 600
+                    },
+                    bodyFont: {
+                        family: 'Segoe UI',
+                        size: 11
+                    }
+                }
+            },
+            elements: {
+                bar: {
+                    borderRadius: 0
+                },
+                point: {
+                    radius: 4,
+                    hoverRadius: 6
+                }
+            }
+        };
+
+        // Power BI color palette
+        const powerbieColors = {
+            primary: '#0078d4',
+            secondary: '#106ebe',
+            success: '#107c10',
+            warning: '#ffb900',
+            danger: '#d13438',
+            info: '#00bcf2',
+            light: '#f3f2f1',
+            dark: '#323130',
+            palette: ['#0078d4', '#106ebe', '#00bcf2', '#40e0d0', '#107c10', '#bad80a', '#ffb900', '#ff8c00', '#d13438', '#e3008c']
+        };
+
+        // Initialize charts when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeOverviewCharts();
+        });
+
+        function destroyExistingChart(chartId) {
+            if (chartInstances[chartId]) {
+                chartInstances[chartId].destroy();
+                delete chartInstances[chartId];
+            }
+        }
+
+        function initializeOverviewCharts() {
+            // Category Revenue Chart
+            destroyExistingChart('categoryChart');
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            chartInstances.categoryChart = new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Books', 'Electronics', 'Beauty', 'Home & Kitchen', 'Fashion'],
+                    datasets: [{
+                        data: [4.06, 3.43, 3.09, 3.06, 2.66],
+                        backgroundColor: powerbieColors.palette.slice(0, 5),
+                        borderWidth: 2,
+                        borderColor: '#fff',
+                        hoverBorderWidth: 3
+                    }]
+                },
+                options: {
+                    ...powerbieChartOptions,
+                    cutout: '60%',
+                    plugins: {
+                        ...powerbieChartOptions.plugins,
+                        tooltip: {
+                            ...powerbieChartOptions.plugins.tooltip,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': $' + context.parsed + 'M';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Regional Performance Chart
+            destroyExistingChart('regionChart');
+            const regionCtx = document.getElementById('regionChart').getContext('2d');
+            chartInstances.regionChart = new Chart(regionCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['UK', 'India', 'USA', 'Canada', 'Germany'],
+                    datasets: [{
+                        label: 'Revenue ($M)',
+                        data: [4.05, 3.35, 2.49, 2.14, 1.01],
+                        backgroundColor: powerbieColors.palette.slice(0, 5),
+                        borderWidth: 0,
+                        borderRadius: 0
+                    }]
+                },
+                options: {
+                    ...powerbieChartOptions,
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            title: { 
+                                display: true, 
+                                text: 'Revenue ($M)',
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 11 }
+                            },
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                color: '#f3f2f1'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Weekly Pattern Chart
+            destroyExistingChart('weeklyChart');
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            chartInstances.weeklyChart = new Chart(weeklyCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                    datasets: [{
+                        label: 'Sales Percentage',
+                        data: [15.9, 16.1, 15.8, 16.1, 15.3, 14.6, 12.7],
+                        borderColor: powerbieColors.primary,
+                        backgroundColor: powerbieColors.primary + '20',
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: powerbieColors.primary,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    ...powerbieChartOptions,
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            title: { 
+                                display: true, 
+                                text: 'Percentage (%)',
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 11 }
+                            },
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                color: '#f3f2f1'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Model Performance Chart
+            destroyExistingChart('modelChart');
+            const modelCtx = document.getElementById('modelChart').getContext('2d');
+            chartInstances.modelChart = new Chart(modelCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Demand MAE', 'Demand R²', 'Customer Accuracy', 'Customer Precision', 'Feature Importance'],
+                    datasets: [{
+                        label: 'Model Performance',
+                        data: [75, 19, 99.8, 100, 85],
+                        borderColor: powerbieColors.primary,
+                        backgroundColor: powerbieColors.primary + '30',
+                        pointBackgroundColor: powerbieColors.primary,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    ...powerbieChartOptions,
+                    scales: {
+                        r: { 
+                            beginAtZero: true, 
+                            max: 100,
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 9 }
+                            },
+                            pointLabels: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                color: '#e1e1e1'
+                            },
+                            angleLines: {
+                                color: '#e1e1e1'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeSegmentCharts() {
+            // Customer Segment Chart
+            destroyExistingChart('segmentChart');
+            const segmentCtx = document.getElementById('segmentChart').getContext('2d');
+            chartInstances.segmentChart = new Chart(segmentCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['High-Value (21.5%)', 'Others (78.1%)', 'One-Time (0.2%)', 'Churn-Risk (0.2%)'],
+                    datasets: [{
+                        data: [645, 2342, 6, 6],
+                        backgroundColor: [powerbieColors.success, powerbieColors.primary, powerbieColors.warning, powerbieColors.danger],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: powerbieChartOptions
+            });
+        }
+
+        function initializePredictionCharts() {
+            // Demand Features Chart
+            destroyExistingChart('demandFeaturesChart');
+            const demandFeaturesCtx = document.getElementById('demandFeaturesChart').getContext('2d');
+            chartInstances.demandFeaturesChart = new Chart(demandFeaturesCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['7-Day MA', 'Promotion Intensity', 'Yesterday Revenue', 'Weekly Patterns', 'Seasonal Effects'],
+                    datasets: [{
+                        label: 'Importance (%)',
+                        data: [25.8, 14.0, 12.5, 10.0, 7.6],
+                        backgroundColor: powerbieColors.palette.slice(0, 5),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    ...powerbieChartOptions,
+                    indexAxis: 'y',
+                    scales: {
+                        x: { 
+                            beginAtZero: true, 
+                            title: { 
+                                display: true, 
+                                text: 'Importance (%)',
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 11 }
+                            },
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                color: '#f3f2f1'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Customer Features Chart
+            destroyExistingChart('customerFeaturesChart');
+            const customerFeaturesCtx = document.getElementById('customerFeaturesChart').getContext('2d');
+            chartInstances.customerFeaturesChart = new Chart(customerFeaturesCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Days Since Purchase', 'Customer Tenure', 'Avg Order Value', 'Total Spend', 'Purchase Frequency'],
+                    datasets: [{
+                        label: 'Importance (%)',
+                        data: [73.0, 11.3, 7.6, 3.2, 1.7],
+                        backgroundColor: powerbieColors.palette.slice(0, 5),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    ...powerbieChartOptions,
+                    indexAxis: 'y',
+                    scales: {
+                        x: { 
+                            beginAtZero: true, 
+                            title: { 
+                                display: true, 
+                                text: 'Importance (%)',
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 11 }
+                            },
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                color: '#f3f2f1'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Purchase Probability Chart
+            destroyExistingChart('probabilityChart');
+            const probabilityCtx = document.getElementById('probabilityChart').getContext('2d');
+            chartInstances.probabilityChart = new Chart(probabilityCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['0-30 days', '31-60 days', '61-90 days', '90+ days'],
+                    datasets: [{
+                        label: 'Purchase Probability (%)',
+                        data: [95, 80, 55, 30],
+                        backgroundColor: [powerbieColors.success, powerbieColors.warning, '#ff8c00', powerbieColors.danger],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    ...powerbieChartOptions,
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 100, 
+                            title: { 
+                                display: true, 
+                                text: 'Probability (%)',
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 11 }
+                            },
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                color: '#f3f2f1'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Model Accuracy Chart
+            destroyExistingChart('accuracyChart');
+            const accuracyCtx = document.getElementById('accuracyChart').getContext('2d');
+            chartInstances.accuracyChart = new Chart(accuracyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Demand Forecasting', 'Customer Prediction'],
+                    datasets: [
+                        {
+                            label: 'Random Forest',
+                            data: [85, 99.8],
+                            backgroundColor: powerbieColors.success,
+                            borderWidth: 0
+                        },
+                        {
+                            label: 'Linear/Logistic',
+                            data: [82, 96.8],
+                            backgroundColor: powerbieColors.primary,
+                            borderWidth: 0
+                        }
+                    ]
+                },
+                options: {
+                    ...powerbieChartOptions,
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 100, 
+                            title: { 
+                                display: true, 
+                                text: 'Accuracy (%)',
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 11 }
+                            },
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                color: '#f3f2f1'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#605e5c',
+                                font: { family: 'Segoe UI', size: 10 }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function showTab(tabName, event) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.powerbi-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+
+            // Initialize charts for the active tab to ensure they render properly
+            setTimeout(() => {
+                switch(tabName) {
+                    case 'overview':
+                        initializeOverviewCharts();
+                        break;
+                    case 'segments':
+                        initializeSegmentCharts();
+                        break;
+                    case 'predictions':
+                        initializePredictionCharts();
+                        break;
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
